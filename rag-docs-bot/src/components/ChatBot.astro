@@ -1,0 +1,202 @@
+<section id="chatbot" class="chat-section">
+  <div class="chat-copy">
+    <p class="eyebrow">Asistente IA</p>
+    <h2>BOT DE DOCUMENTACIÓN</h2>
+    <p>
+      Haz una pregunta sobre el proyecto Daikin Argentina. El asistente responde
+      con base en la presentación y marca sus fuentes.
+    </p>
+  </div>
+
+  <div class="chat">
+    <form id="chat-form">
+      <input
+        id="question"
+        name="question"
+        type="text"
+        placeholder="Ejemplo: ¿Qué oportunidades tiene Daikin en el sector vitivinícola?"
+        required
+      />
+      <button type="submit">Preguntar</button>
+    </form>
+
+    <article id="response" class="response">
+      <p>Esperando pregunta...</p>
+    </article>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector("#chat-form");
+  const questionInput = document.querySelector("#question");
+  const responseBox = document.querySelector("#response");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    responseBox.textContent = "Pensando...";
+
+    const res = await fetch("http://localhost:3001/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: questionInput.value
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      responseBox.textContent = data.error || "Ocurrió un error.";
+      return;
+    }
+
+    responseBox.innerHTML = `
+      <h3>Respuesta</h3>
+      <p>${data.answer}</p>
+      <small>Fuentes: ${data.sources?.join(", ") || "Sin fuentes"}</small>
+    `;
+  });
+</script>
+
+<style>
+  .chat-section {
+    min-height: 100vh;
+    padding: 8rem 6vw;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 4rem;
+    align-items: center;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(84, 195, 241, 0.18), transparent 28%),
+      linear-gradient(180deg, #ffffff 0%, #f4fbff 100%);
+  }
+
+  .eyebrow {
+    margin: 0 0 1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #0097e0;
+  }
+
+  .chat-copy h2 {
+    margin: 0;
+    max-width: 680px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: clamp(4rem, 9vw, 9rem);
+    font-weight: 900;
+    line-height: 0.78;
+    letter-spacing: -0.09em;
+    color: #050505;
+  }
+
+  .chat-copy > p:last-child {
+    max-width: 560px;
+    margin-top: 2rem;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    letter-spacing: -0.035em;
+    color: #555;
+  }
+
+  .chat {
+    padding: 2rem;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(0, 151, 224, 0.12);
+    box-shadow: 0 24px 70px rgba(0, 42, 70, 0.1);
+    backdrop-filter: blur(20px);
+  }
+
+  form {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(0, 151, 224, 0.18);
+    border-radius: 999px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: #0097e0;
+    box-shadow: 0 0 0 4px rgba(0, 151, 224, 0.12);
+  }
+
+  button {
+    padding: 1rem 1.35rem;
+    border: none;
+    border-radius: 999px;
+    background: #0097e0;
+    color: white;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  button:hover {
+    background: #007fbd;
+    transform: translateY(-1px);
+  }
+
+  .response {
+    min-height: 220px;
+    margin-top: 1.25rem;
+    padding: 1.5rem;
+    border-radius: 22px;
+    background:
+      linear-gradient(135deg, rgba(0, 151, 224, 0.08), rgba(84, 195, 241, 0.1)),
+      #f8fcff;
+    border: 1px solid rgba(0, 151, 224, 0.1);
+  }
+
+  .response h3 {
+    margin: 0 0 0.8rem;
+    font-size: 1.8rem;
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.07em;
+    color: #0097e0;
+  }
+
+  .response p {
+    margin: 0;
+    line-height: 1.55;
+    letter-spacing: -0.025em;
+    color: #222;
+  }
+
+  .response small {
+    display: block;
+    margin-top: 1.25rem;
+    color: #666;
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 900px) {
+    .chat-section {
+      grid-template-columns: 1fr;
+      padding: 7rem 1.5rem;
+    }
+
+    form {
+      flex-direction: column;
+    }
+
+    button {
+      width: 100%;
+    }
+  }
+</style>
